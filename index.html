@@ -1,99 +1,191 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Chúc mừng 20/10 💐</title>
-  <style>
-    body {
-      margin: 0;
-      overflow: hidden;
-      background: linear-gradient(to bottom right, #ff9a9e, #fad0c4);
-      height: 100vh;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-direction: column;
-      font-family: 'Segoe UI', sans-serif;
-    }
-
-    h1 {
-      font-size: 3em;
-      color: #fff;
-      text-shadow: 0 0 15px #ff66b2, 0 0 30px #ff99cc;
-      animation: glow 2s infinite alternate;
-      text-align: center;
-    }
-
-    @keyframes glow {
-      from { text-shadow: 0 0 10px #ff66b2; }
-      to { text-shadow: 0 0 25px #ff3385; }
-    }
-
-    .flower {
-      position: absolute;
-      width: 30px;
-      height: 30px;
-      background-image: url('https://cdn-icons-png.flaticon.com/512/4151/4151022.png');
-      background-size: cover;
-      animation: fall linear infinite;
-      opacity: 0.9;
-    }
-
-    @keyframes fall {
-      from { transform: translateY(-10vh) rotate(0deg); }
-      to { transform: translateY(110vh) rotate(360deg); }
-    }
-
-    button {
-      background: #fff;
-      border: none;
-      padding: 12px 25px;
-      border-radius: 25px;
-      font-size: 1.1em;
-      cursor: pointer;
-      margin-top: 25px;
-      color: #ff3385;
-      font-weight: bold;
-      box-shadow: 0 0 15px rgba(255, 255, 255, 0.7);
-      transition: transform 0.3s;
-    }
-
-    button:hover {
-      transform: scale(1.1);
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Chúc mừng 20/10 💐</title>
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+body {
+  height: 100vh;
+  width: 100vw;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  background-color: #ffd6e7;
+  overflow: hidden;
+  transition: background 1.5s ease;
+  font-family: 'Poppins', sans-serif;
+  text-align: center;
+}
+h1 {
+  font-size: 2.8rem;
+  font-weight: 900;
+  color: #ff2a7f;
+  text-shadow: 0 0 15px #fff, 0 0 25px #ff99cc, 0 0 35px #ff66b2;
+  opacity: 1;
+  transition: opacity 2s, color 2s;
+}
+button {
+  margin-top: 20px;
+  background: white;
+  border: none;
+  padding: 15px 35px;
+  border-radius: 30px;
+  color: #ff1493;
+  font-size: 1.2rem;
+  font-weight: 600;
+  box-shadow: 0 0 15px rgba(255,255,255,0.8);
+  cursor: pointer;
+  transition: transform 0.3s;
+}
+button:hover {
+  transform: scale(1.1);
+  background-color: #ffe6f4;
+}
+.icon {
+  position: absolute;
+  top: -50px;
+  font-size: 2rem;
+  animation: fall linear forwards;
+  opacity: 0.9;
+}
+@keyframes fall {
+  0% {transform: translateY(-10vh) rotate(0deg);}
+  100% {transform: translateY(110vh) rotate(720deg);}
+}
+#poem {
+  color: #fff;
+  font-weight: 700;
+  font-size: 1.3rem;
+  line-height: 1.8;
+  margin-top: 20px;
+  display: none;
+  white-space: pre-line;
+  text-shadow: 0 0 10px #fff, 0 0 25px #ff80c0, 0 0 40px #ff4da6;
+}
+#signature {
+  position: fixed;
+  bottom: 10px;
+  left: 10px;
+  color: #fff;
+  font-weight: 600;
+  text-shadow: 0 0 10px #ff99cc;
+}
+canvas {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: -1;
+}
+</style>
 </head>
 <body>
 
-  <h1>💐 Chúc mừng ngày Phụ nữ Việt Nam 20/10 💐<br>
-  Chúc bạn luôn xinh đẹp, hạnh phúc và tỏa sáng! ✨</h1>
+<h1 id="title">💐 Chúc mừng ngày Phụ nữ Việt Nam 20/10 💐</h1>
+<button id="clickBtn">Ấn vô đây 😁</button>
+<div id="poem"></div>
+<div id="signature">🌸 Tạo bởi Hoàng Kiều Lâm 🌙</div>
+<canvas id="fireworks"></canvas>
 
-  <button onclick="playMusic()">Bật nhạc 🎵</button>
+<script>
+const btn = document.getElementById("clickBtn");
+const title = document.getElementById("title");
+const poemDiv = document.getElementById("poem");
+const canvas = document.getElementById("fireworks");
+const ctx = canvas.getContext("2d");
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
 
-  <audio id="music" src="https://cdn.pixabay.com/download/audio/2023/06/05/audio_7d99a9a24f.mp3?filename=beautiful-day-147425.mp3"></audio>
+let step = 0;
 
-  <script>
-    // Tạo hiệu ứng hoa rơi
-    function createFlower() {
-      const flower = document.createElement('div');
-      flower.classList.add('flower');
-      flower.style.left = Math.random() * 100 + 'vw';
-      flower.style.animationDuration = 5 + Math.random() * 5 + 's';
-      document.body.appendChild(flower);
+// Khi nhấn nút
+btn.addEventListener("click", () => {
+  if (step === 0) {
+    document.body.style.background = "black";
+    title.style.color = "#fff";
+    title.style.textShadow = "0 0 25px #ff99cc, 0 0 50px #ff33cc";
+    btn.textContent = "Ấn vô tiếp nữa 💖";
+    spawnIcons();
+    launchFireworks();
+    step = 1;
+  } else if (step === 1) {
+    btn.style.display = "none";
+    showPoem();
+    step = 2;
+  }
+});
 
-      setTimeout(() => flower.remove(), 10000);
+// Icon rơi từ trên xuống
+function spawnIcons() {
+  const icons = ["💖", "🌸", "💐", "🩷", "✨", "🌹"];
+  setInterval(() => {
+    const icon = document.createElement("div");
+    icon.className = "icon";
+    icon.textContent = icons[Math.floor(Math.random() * icons.length)];
+    icon.style.left = Math.random() * 100 + "vw";
+    icon.style.animationDuration = (3 + Math.random() * 2) + "s";
+    icon.style.fontSize = (1.5 + Math.random() * 1.5) + "rem";
+    document.body.appendChild(icon);
+    setTimeout(() => icon.remove(), 5000);
+  }, 100);
+}
+
+// Hiệu ứng pháo hoa
+function launchFireworks() {
+  let particles = [];
+  function createFirework(x, y) {
+    for (let i = 0; i < 80; i++) {
+      particles.push({
+        x: x, y: y,
+        color: `hsl(${Math.random() * 360},100%,60%)`,
+        radius: Math.random() * 2 + 1,
+        dx: (Math.random() - 0.5) * 8,
+        dy: (Math.random() - 0.5) * 8,
+        life: 100
+      });
     }
+  }
+  function animate() {
+    requestAnimationFrame(animate);
+    ctx.fillStyle = "rgba(0,0,0,0.25)";
+    ctx.fillRect(0,0,canvas.width,canvas.height);
+    particles.forEach((p, i) => {
+      p.x += p.dx;
+      p.y += p.dy;
+      p.dy += 0.05;
+      p.life--;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI*2);
+      ctx.fillStyle = p.color;
+      ctx.fill();
+      if (p.life <= 0) particles.splice(i,1);
+    });
+  }
+  setInterval(() => {
+    createFirework(Math.random()*canvas.width, Math.random()*canvas.height/2);
+  }, 1000);
+  animate();
+}
 
-    setInterval(createFlower, 300);
+// Hiện bài thơ
+function showPoem() {
+  poemDiv.style.display = "block";
+  poemDiv.innerText = `💫 Nhân ngày Phụ nữ Việt Nam 🌸
+Chúc cô cùng các bạn ngập tràn tiếng cười,
+Học hành chăm chỉ, rạng ngời tương lai,
+Tình bạn bền lâu, nụ cười tươi mãi.
 
-    // Phát nhạc
-    function playMusic() {
-      const music = document.getElementById("music");
-      music.play();
-      document.querySelector("button").style.display = "none";
-    }
-  </script>
-
+✨ Trường lớp lung linh, niềm vui lan tỏa,
+Bao ước mơ thắp sáng trong tim nhỏ,
+Cùng nhau cố gắng, bước tới tương lai,
+20/10 — Ngày thật tuyệt vời trong ta! 💖`;
+}
+</script>
 </body>
 </html>
